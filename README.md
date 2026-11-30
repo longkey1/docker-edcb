@@ -83,3 +83,10 @@ docker build \
 ## CI/CD
 
 GitHub Release の公開時に GitHub Actions が自動的にビルドし、GitHub Container Registry へイメージを公開します。リリースタグが設定ファイルの組み合わせと一致することを検証し、指定した EMWUI コミットをビルドします。イメージには `latest`、`<EDCBのリリース名>-latest`、リリースタグが付与されます。
+
+
+### 週次公開
+
+毎週日曜 00:00 JST に EDCB の安定版 `work-plus-s-YYMMDD` を確認します。`work-plus-s-260904` 以降で未公開の EDCB リリースを補完し、最新の EDCB リリースは実行時点の EMWUI の既定ブランチ先端と組み合わせます。EMWUI のコミットは実行ごとに一度取得し、ビルドには完全な SHA を渡します。Actions タブから手動でも実行できます。
+
+組み合わせタグの例は `work-plus-s-261128-07e46c8` です。各 EDCB リリースの最新イメージには `<EDCBのリリース名>-latest` が付き、補完と公開が完了すると全体の `latest` を更新します。手動で GitHub Release を作る場合は、引き続き `.edcb-release` と `.emwui-commit` の組み合わせを使います。BonDriver_LinuxMirakc は Dockerfile でコミットを固定しています。

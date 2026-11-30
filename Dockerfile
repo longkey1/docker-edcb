@@ -42,8 +42,12 @@ RUN cp -r HttpPublic /var/local/edcb/ && \
 
 # BonDriver_LinuxMirakcのビルド
 WORKDIR /tmp
-RUN git clone --depth=1 --recurse-submodules \
-    https://github.com/matching/BonDriver_LinuxMirakc.git
+RUN git init BonDriver_LinuxMirakc && \
+    cd BonDriver_LinuxMirakc && \
+    git remote add origin https://github.com/matching/BonDriver_LinuxMirakc.git && \
+    git fetch --depth=1 origin 8d74b60db5112bf035e5f85f8a182d24f2480c75 && \
+    git checkout --detach FETCH_HEAD && \
+    git submodule update --init --recursive --depth=1
 WORKDIR /tmp/BonDriver_LinuxMirakc
 RUN make -j "$(nproc)" && \
     cp BonDriver_LinuxMirakc.so /usr/local/lib/edcb/ && \

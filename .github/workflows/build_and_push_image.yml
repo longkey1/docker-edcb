@@ -1,14 +1,22 @@
 name: build_and_publish_image
-run-name: ${{ github.event.release.tag_name }}
+run-name: ${{ github.event.release.tag_name || 'Track upstream EDCB releases' }}
 
 on:
   release:
     types: [published]
+  schedule:
+    - cron: '0 15 * * 6' # Sunday at 00:00 JST
+  workflow_dispatch:
+
+concurrency:
+  group: scheduled-image-publishing
+  cancel-in-progress: false
 
 jobs:
   build_and_publish_image:
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       packages: write
     env:
       IMAGE_NAME: edcb
@@ -17,6 +25,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Read and validate release versions
+        if: github.event_name == 'release'
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
@@ -53,7 +62,8 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push
+      - name: Build and push GitHub Release
+        if: github.event_name == 'release'
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -66,3 +76,52 @@ jobs:
           build-args: |
             EDCB_RELEASE=${{ env.EDCB_RELEASE }}
             EMWUI_COMMIT=${{ env.EMWUI_COMMIT }}
+
+      - name: Publish missing EDCB releases
+        if: github.event_name != 'release'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
+        run: |
+          releases=$(gh api --paginate --slurp 'repos/xtne6f/EDCB/releases?per_page=100')
+          tags=$(jq -er '
+            [.[][] | select(.draft == false and .prerelease == false)
+             | .tag_name | select(test("^work-plus-s-[0-9]{6}$") and . >= "work-plus-s-260904")]
+            | unique | if length == 0 then error("No stable EDCB releases found") else .[] end
+          ' <<< "$releases")
+          latest=$(tail -n 1 <<< "$tags")
+          emwui=$(gh api repos/EMWUI/EDCB_Material_WebUI/commits/HEAD --jq .sha)
+          if [[ ! "$emwui" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Expected a full EMWUI commit hash" >&2
+            exit 1
+          fi
+
+          registry_has() {
+            local lookup
+            if lookup=$(docker buildx imagetools inspect "$1" 2>&1); then
+              return 0
+            fi
+            if grep -Eiq 'manifest unknown|: not found$' <<< "$lookup"; then
+              return 1
+            fi
+            printf '%s\n' "$lookup" >&2
+            exit 1
+          }
+
+          while read -r release; do
+            series_tag="$IMAGE:$release-latest"
+            if [[ "$release" != "$latest" ]] && registry_has "$series_tag"; then
+              echo "$series_tag already exists"
+              continue
+            fi
+
+            version_tag="$IMAGE:$release-${emwui:0:7}"
+            if ! registry_has "$version_tag"; then
+              docker buildx build --platform linux/amd64,linux/arm64 --push --tag "$version_tag" \
+                --build-arg "EDCB_RELEASE=$release" --build-arg "EMWUI_COMMIT=$emwui" .
+            fi
+            docker buildx imagetools create --tag "$series_tag" "$version_tag"
+          done <<< "$tags"
+
+          docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE:$latest-${emwui:0:7}"
