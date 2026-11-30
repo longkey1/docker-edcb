@@ -1,8 +1,8 @@
 # docker-edcb
 
-[EDCB](https://github.com/xtne6f/EDCB)（Electronic Program Guide Data Capture）の Docker イメージです。日本のテレビ録画および EPG 管理システムをコンテナで実行するためのものです。
-
 ## 概要
+
+[EDCB](https://github.com/xtne6f/EDCB)（Electronic Program Guide Data Capture）の Docker イメージです。日本のテレビ録画および EPG 管理システムをコンテナで実行するためのものです。
 
 以下のコンポーネントをまとめたイメージです：
 
@@ -10,16 +10,34 @@
 - **[EDCB Material WebUI](https://github.com/EMWUI/EDCB_Material_WebUI)** - EDCB 向けモダン Web UI
 - **[BonDriver_LinuxMirakc](https://github.com/matching/BonDriver_LinuxMirakc)** - [Mirakc](https://github.com/mirakc/mirakc) 連携用 Linux チューナードライバー
 
-## 対応プラットフォーム
-
-- `linux/amd64`
-- `linux/arm64`
-
 ## イメージ
 
+GHCR で `linux/amd64` と `linux/arm64` 向けに公開しています。
+
+```sh
+docker pull ghcr.io/longkey1/edcb:latest
 ```
-ghcr.io/longkey1/edcb:latest
+
+## 使い方
+
+コンテナ起動時に `entrypoint.sh` が `EpgDataCap_Bon` でチャンネルスキャンを実行します。
+
+```sh
+sleep 15
+/usr/local/bin/EpgDataCap_Bon -d BonDriver_LinuxMirakc.so -chscan
 ```
+
+データは `/var/local/edcb` 以下に保存されます。
+
+## タグと更新
+
+- `latest` は最新の公開イメージです。
+- `<EDCBのリリース名>-latest` はその EDCB 版向けの最新イメージです。
+- `work-plus-s-261128-webui-07e46c8` のようなタグで、EDCB と WebUI の組み合わせを指定できます。
+
+毎週日曜 00:00 JST に EDCB の安定版 `work-plus-s-YYMMDD` を確認します。`work-plus-s-260904` 以降で未公開の EDCB リリースを補完し、最新の EDCB リリースは実行時点の EMWUI の既定ブランチ先端と組み合わせます。EMWUI のコミットは実行ごとに一度取得し、ビルドには完全な SHA を渡します。Actions タブから手動でも実行できます。
+
+補完と公開が完了すると全体の `latest` を更新します。手動で GitHub Release を作る場合は、引き続き `.edcb-release` と `.emwui-commit` の組み合わせを使います。BonDriver_LinuxMirakc は Dockerfile でコミットを固定しています。
 
 ## BonDriver のバリアント
 
@@ -33,26 +51,15 @@ ghcr.io/longkey1/edcb:latest
 
 各 `.so` に対応する `.ini` 設定ファイルも含まれます。
 
-## 使い方
-
-コンテナ起動時に `entrypoint.sh` が `EpgDataCap_Bon` でチャンネルスキャンを実行します：
-
-```sh
-sleep 15
-/usr/local/bin/EpgDataCap_Bon -d BonDriver_LinuxMirakc.so -chscan
-```
-
-データは `/var/local/edcb` 以下に保存されます。
-
-## EDCB リリースの管理
+## 手動リリース
 
 使用する EDCB のリリースタグは `.edcb-release` ファイルで管理しています：
 
 ```
-work-plus-s-260703
+work-plus-s-260904
 ```
 
-リリースを更新する場合はこのファイルを書き換えてください。CI/CD およびローカルビルドの両方で参照されます。
+リリースを更新する場合はこのファイルを書き換えてください。手動の GitHub Release とローカルビルドで参照されます。
 
 EMWUI のコミットは `.emwui-commit` に40桁のハッシュで固定しています。更新する場合は、使用するコミットのハッシュに書き換えてください。最新のコミットは次のコマンドで確認できます：
 
@@ -71,7 +78,7 @@ make release dryrun=false # タグをプッシュして GitHub Release を作成
 
 同じバージョンのイメージを作り直す場合は `make re-release tag=work-plus-s-260904-webui-aa938f0 dryrun=false` を使用します。タグは現在の設定ファイルの組み合わせと一致する必要があります。既存の `-webui-` が入っていないタグも再リリースできます。
 
-## ビルド
+## ローカルビルド
 
 ```sh
 docker build \
@@ -79,14 +86,3 @@ docker build \
   --build-arg EMWUI_COMMIT=$(cat .emwui-commit) \
   -t edcb .
 ```
-
-## CI/CD
-
-GitHub Release の公開時に GitHub Actions が自動的にビルドし、GitHub Container Registry へイメージを公開します。リリースタグが設定ファイルの組み合わせと一致することを検証し、指定した EMWUI コミットをビルドします。イメージには `latest`、`<EDCBのリリース名>-latest`、リリースタグが付与されます。
-
-
-### 週次公開
-
-毎週日曜 00:00 JST に EDCB の安定版 `work-plus-s-YYMMDD` を確認します。`work-plus-s-260904` 以降で未公開の EDCB リリースを補完し、最新の EDCB リリースは実行時点の EMWUI の既定ブランチ先端と組み合わせます。EMWUI のコミットは実行ごとに一度取得し、ビルドには完全な SHA を渡します。Actions タブから手動でも実行できます。
-
-組み合わせタグの例は `work-plus-s-261128-webui-07e46c8` です。各 EDCB リリースの最新イメージには `<EDCBのリリース名>-latest` が付き、補完と公開が完了すると全体の `latest` を更新します。手動で GitHub Release を作る場合は、引き続き `.edcb-release` と `.emwui-commit` の組み合わせを使います。BonDriver_LinuxMirakc は Dockerfile でコミットを固定しています。
