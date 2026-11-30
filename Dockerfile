@@ -1,4 +1,8 @@
-FROM debian:trixie-slim AS builder
+# check=skip=InvalidDefaultArgInFrom
+
+# BASE_IMAGE is required and comes from .base-image.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE} AS builder
 
 # ビルド環境構築
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -54,10 +58,10 @@ RUN make -j "$(nproc)" && \
     cp BonDriver_LinuxMirakc.so.ini_sample \
         /usr/local/lib/edcb/BonDriver_LinuxMirakc.so.ini
 
-FROM debian:trixie-slim AS runtime
+FROM ${BASE_IMAGE} AS runtime
 
 # ランタイム依存関係のみインストール
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     liblua5.2-dev \
     lua-zlib \
     ffmpeg \
