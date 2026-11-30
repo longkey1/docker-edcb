@@ -81,10 +81,10 @@ Debian のメジャー更新は Dependabot が PR を作り、amd64・arm64 の�
 
 ## ローカルビルド
 
-Debian のベースイメージは `.base-image/Dockerfile` で指定します。
+Debian のベースイメージは `Dockerfile` で指定します。
 
 ```sh
-docker build --build-arg BASE_IMAGE="$(sed -n 's/^FROM //p' .base-image/Dockerfile)" \
+docker build \
   --build-arg EDCB_RELEASE=$(cat .edcb-release) \
   --build-arg EMWUI_COMMIT=$(cat .emwui-commit) \
   -t edcb .
