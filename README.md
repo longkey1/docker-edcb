@@ -80,8 +80,10 @@ make release dryrun=false # タグをプッシュして GitHub Release を作成
 
 ## ローカルビルド
 
+Debian のベースイメージは `.base-image` で指定します。
+
 ```sh
-docker build \
+docker build --build-arg BASE_IMAGE="$(cat .base-image)" \
   --build-arg EDCB_RELEASE=$(cat .edcb-release) \
   --build-arg EMWUI_COMMIT=$(cat .emwui-commit) \
   -t edcb .
