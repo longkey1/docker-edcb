@@ -37,7 +37,10 @@ sleep 15
 
 週に1回程度、EDCB の安定版 `work-plus-s-YYMMDD` を確認します。`work-plus-s-260904` 以降で未公開の EDCB リリースを補完し、最新の EDCB リリースは実行時点の EMWUI の既定ブランチ先端と組み合わせます。EMWUI のコミットは実行ごとに一度取得し、ビルドには完全な SHA を渡します。Actions タブから手動でも実行できます。
 
-補完が済むと、EDCB と WebUI の版に変更がない場合も最新のベースイメージと Debian パッケージで再ビルドし、`latest` と現行版の `-latest` を更新します。公開済みの組み合わせタグは保持します。手動で GitHub Release を作る場合は、引き続き `.edcb-release` と `.emwui-commit` の組み合わせを使います。BonDriver_LinuxMirakc は Dockerfile でコミットを固定しています。
+補完が済むと、EDCB と WebUI の版に変更がない場合も最新のベースイメージと Debian パッケージで再ビルドし、`latest` と現行版の `-latest` を更新します。公開済みの組み合わせタグは保持します。手動で GitHub Release を作る場合は、引き続き `.edcb-release` と `.emwui-commit` の組み合わせを使います。週次公開は BonDriver_LinuxMirakc の既定ブランチも追随し、その回のビルドでは取得したコミットに固定します。
+
+現在の版は[公開タグ](https://github.com/users/longkey1/packages/container/package/edcb)、更新結果は[実行履歴](https://github.com/longkey1/docker-edcb/actions/workflows/build_and_push_image.yml)で確認できます。
+
 
 ## BonDriver のバリアント
 
@@ -53,11 +56,7 @@ sleep 15
 
 ## 手動リリース
 
-使用する EDCB のリリースタグは `.edcb-release` ファイルで管理しています：
-
-```
-work-plus-s-260904
-```
+手動リリースに使う EDCB のタグは [`.edcb-release`](.edcb-release) にあります。
 
 リリースを更新する場合はこのファイルを書き換えてください。手動の GitHub Release とローカルビルドで参照されます。
 
@@ -78,12 +77,14 @@ make release dryrun=false # タグをプッシュして GitHub Release を作成
 
 同じバージョンのイメージを作り直す場合は `make re-release tag=work-plus-s-260904-webui-aa938f0 dryrun=false` を使用します。タグは現在の設定ファイルの組み合わせと一致する必要があります。既存の `-webui-` が入っていないタグも再リリースできます。
 
+Debian のメジャー更新は Dependabot が PR を作り、amd64・arm64 のビルドと動作確認が成功するとマージされます。
+
 ## ローカルビルド
 
-Debian のベースイメージは `.base-image` で指定します。
+Debian のベースイメージは `.base-image/Dockerfile` で指定します。
 
 ```sh
-docker build --build-arg BASE_IMAGE="$(cat .base-image)" \
+docker build --build-arg BASE_IMAGE="$(sed -n 's/^FROM //p' .base-image/Dockerfile)" \
   --build-arg EDCB_RELEASE=$(cat .edcb-release) \
   --build-arg EMWUI_COMMIT=$(cat .emwui-commit) \
   -t edcb .
