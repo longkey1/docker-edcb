@@ -37,7 +37,7 @@ sleep 15
 
 週に1回程度、EDCB の安定版 `work-plus-s-YYMMDD` を確認します。`work-plus-s-260904` 以降で未公開の EDCB リリースを補完し、最新の EDCB リリースは実行時点の EMWUI の既定ブランチ先端と組み合わせます。EMWUI のコミットは実行ごとに一度取得し、ビルドには完全な SHA を渡します。Actions タブから手動でも実行できます。
 
-補完と公開が完了すると全体の `latest` を更新します。手動で GitHub Release を作る場合は、引き続き `.edcb-release` と `.emwui-commit` の組み合わせを使います。BonDriver_LinuxMirakc は Dockerfile でコミットを固定しています。
+補完が済むと、EDCB と WebUI の版に変更がない場合も最新のベースイメージと Debian パッケージで再ビルドし、`latest` と現行版の `-latest` を更新します。公開済みの組み合わせタグは保持します。手動で GitHub Release を作る場合は、引き続き `.edcb-release` と `.emwui-commit` の組み合わせを使います。BonDriver_LinuxMirakc は Dockerfile でコミットを固定しています。
 
 ## BonDriver のバリアント
 

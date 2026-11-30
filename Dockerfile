@@ -57,7 +57,7 @@ RUN make -j "$(nproc)" && \
 FROM debian:trixie-slim AS runtime
 
 # ランタイム依存関係のみインストール
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     liblua5.2-dev \
     lua-zlib \
     ffmpeg \

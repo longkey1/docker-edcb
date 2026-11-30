@@ -69,6 +69,7 @@ jobs:
         with:
           context: .
           platforms: linux/amd64,linux/arm64
+          pull: true
           push: true
           tags: |
             ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:latest
@@ -118,11 +119,18 @@ jobs:
             fi
 
             version_tag="$IMAGE:$release-webui-${emwui:0:7}"
+            build_options=()
             if ! registry_has "$version_tag"; then
-              docker buildx build --platform linux/amd64,linux/arm64 --push --tag "$version_tag" \
+              build_options+=(--tag "$version_tag")
+            fi
+            if [[ "$release" == "$latest" ]]; then
+              build_options+=(--no-cache --tag "$series_tag" --tag "$IMAGE:latest")
+            fi
+            if (( ${#build_options[@]} )); then
+              docker buildx build --platform linux/amd64,linux/arm64 --pull --push "${build_options[@]}" \
                 --build-arg "EDCB_RELEASE=$release" --build-arg "EMWUI_COMMIT=$emwui" .
             fi
-            docker buildx imagetools create --tag "$series_tag" "$version_tag"
+            if [[ "$release" != "$latest" ]]; then
+              docker buildx imagetools create --tag "$series_tag" "$version_tag"
+            fi
           done <<< "$tags"
-
-          docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE:$latest-webui-${emwui:0:7}"
