@@ -35,7 +35,7 @@ sleep 15
 - `<EDCBのリリース名>-latest` はその EDCB 版向けの最新イメージです。
 - `work-plus-s-261128-webui-07e46c8` のようなタグで、EDCB と WebUI の組み合わせを指定できます。
 
-毎週日曜 00:00 JST に EDCB の安定版 `work-plus-s-YYMMDD` を確認します。`work-plus-s-260904` 以降で未公開の EDCB リリースを補完し、最新の EDCB リリースは実行時点の EMWUI の既定ブランチ先端と組み合わせます。EMWUI のコミットは実行ごとに一度取得し、ビルドには完全な SHA を渡します。Actions タブから手動でも実行できます。
+週に1回程度、EDCB の安定版 `work-plus-s-YYMMDD` を確認します。`work-plus-s-260904` 以降で未公開の EDCB リリースを補完し、最新の EDCB リリースは実行時点の EMWUI の既定ブランチ先端と組み合わせます。EMWUI のコミットは実行ごとに一度取得し、ビルドには完全な SHA を渡します。Actions タブから手動でも実行できます。
 
 補完と公開が完了すると全体の `latest` を更新します。手動で GitHub Release を作る場合は、引き続き `.edcb-release` と `.emwui-commit` の組み合わせを使います。BonDriver_LinuxMirakc は Dockerfile でコミットを固定しています。
 
