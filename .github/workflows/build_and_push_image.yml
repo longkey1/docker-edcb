@@ -35,8 +35,9 @@ jobs:
             echo "Error: .emwui-commit must contain a full commit hash."
             exit 1
           fi
-          EXPECTED_TAG="${EDCB_RELEASE}-${EMWUI_COMMIT:0:7}"
-          if [[ "$RELEASE_TAG" != "$EXPECTED_TAG" ]]; then
+          EXPECTED_TAG="${EDCB_RELEASE}-webui-${EMWUI_COMMIT:0:7}"
+          LEGACY_TAG="${EDCB_RELEASE}-${EMWUI_COMMIT:0:7}"
+          if [[ "$RELEASE_TAG" != "$EXPECTED_TAG" && "$RELEASE_TAG" != "$LEGACY_TAG" ]]; then
             echo "Error: Release tag must be $EXPECTED_TAG"
             exit 1
           fi
@@ -116,7 +117,7 @@ jobs:
               continue
             fi
 
-            version_tag="$IMAGE:$release-${emwui:0:7}"
+            version_tag="$IMAGE:$release-webui-${emwui:0:7}"
             if ! registry_has "$version_tag"; then
               docker buildx build --platform linux/amd64,linux/arm64 --push --tag "$version_tag" \
                 --build-arg "EDCB_RELEASE=$release" --build-arg "EMWUI_COMMIT=$emwui" .
@@ -124,4 +125,4 @@ jobs:
             docker buildx imagetools create --tag "$series_tag" "$version_tag"
           done <<< "$tags"
 
-          docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE:$latest-${emwui:0:7}"
+          docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE:$latest-webui-${emwui:0:7}"

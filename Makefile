@@ -4,7 +4,8 @@ EDCB_RELEASE := $(shell cat .edcb-release | tr -d '[:space:]')
 
 EMWUI_COMMIT   := $(shell cat .emwui-commit | tr -d '[:space:]')
 EMWUI_SHORT    := $(shell printf '%s' '$(EMWUI_COMMIT)' | cut -c1-7)
-NEXT_TAG       := $(EDCB_RELEASE)-$(EMWUI_SHORT)
+NEXT_TAG       := $(EDCB_RELEASE)-webui-$(EMWUI_SHORT)
+LEGACY_TAG     := $(EDCB_RELEASE)-$(EMWUI_SHORT)
 
 dryrun ?= true
 tag    ?=
@@ -43,7 +44,7 @@ re-release: ## Re-release an existing tag. Usage: make re-release [tag=<tag>] [d
 		echo "Error: No tag found. Specify with tag=<tag>."; \
 		exit 1; \
 	fi; \
-	if [ "$$TAG" != "$(NEXT_TAG)" ]; then \
+	if [ "$$TAG" != "$(NEXT_TAG)" ] && [ "$$TAG" != "$(LEGACY_TAG)" ]; then \
 		echo "Error: Tag must match the configured versions: $(NEXT_TAG)"; \
 		exit 1; \
 	fi; \
