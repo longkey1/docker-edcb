@@ -35,7 +35,7 @@ jobs:
         run: |
           {
             echo 'build-args<<EOF'
-            printf 'BASE_IMAGE=%s\n' "$(cat .base-image)"
+            printf 'BASE_IMAGE=%s\n' "$(sed -n 's/^FROM //p' .base-image/Dockerfile)"
             printf 'EDCB_RELEASE=%s\n' "$(cat .edcb-release)"
             printf 'EMWUI_COMMIT=%s\n' "$(cat .emwui-commit)"
             echo 'EOF'

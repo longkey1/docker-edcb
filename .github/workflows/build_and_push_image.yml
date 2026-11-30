@@ -27,7 +27,7 @@ jobs:
       - name: Read base image
         id: base
         run: |
-          image=$(cat .base-image)
+          image=$(sed -n 's/^FROM //p' .base-image/Dockerfile)
           test -n "$image"
           printf 'image=%s\n' "$image" >> "$GITHUB_OUTPUT"
 
@@ -103,8 +103,9 @@ jobs:
           ' <<< "$releases")
           latest=$(tail -n 1 <<< "$tags")
           emwui=$(gh api repos/EMWUI/EDCB_Material_WebUI/commits/HEAD --jq .sha)
-          if [[ ! "$emwui" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "Expected a full EMWUI commit hash" >&2
+          bondriver=$(gh api repos/matching/BonDriver_LinuxMirakc/commits/HEAD --jq .sha)
+          if [[ ! "$emwui" =~ ^[0-9a-f]{40}$ || ! "$bondriver" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Expected full EMWUI and BonDriver commit hashes" >&2
             exit 1
           fi
 
@@ -138,7 +139,8 @@ jobs:
             if (( ${#build_options[@]} )); then
               docker buildx build --platform linux/amd64,linux/arm64 --pull --push "${build_options[@]}" \
                 --build-arg "BASE_IMAGE=$BASE_IMAGE" \
-                --build-arg "EDCB_RELEASE=$release" --build-arg "EMWUI_COMMIT=$emwui" .
+                --build-arg "EDCB_RELEASE=$release" --build-arg "EMWUI_COMMIT=$emwui" \
+                --build-arg "BONDRIVER_COMMIT=$bondriver" .
             fi
             if [[ "$release" != "$latest" ]]; then
               docker buildx imagetools create --tag "$series_tag" "$version_tag"

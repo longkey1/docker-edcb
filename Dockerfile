@@ -1,6 +1,6 @@
 # check=skip=InvalidDefaultArgInFrom
 
-# BASE_IMAGE is required and comes from .base-image.
+# BASE_IMAGE is required and comes from .base-image/Dockerfile.
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE} AS builder
 
@@ -45,11 +45,12 @@ RUN cp -r HttpPublic /var/local/edcb/ && \
     cp -r Setting /var/local/edcb/
 
 # BonDriver_LinuxMirakcのビルド
+ARG BONDRIVER_COMMIT=8d74b60db5112bf035e5f85f8a182d24f2480c75
 WORKDIR /tmp
 RUN git init BonDriver_LinuxMirakc && \
     cd BonDriver_LinuxMirakc && \
     git remote add origin https://github.com/matching/BonDriver_LinuxMirakc.git && \
-    git fetch --depth=1 origin 8d74b60db5112bf035e5f85f8a182d24f2480c75 && \
+    git fetch --depth=1 origin "${BONDRIVER_COMMIT}" && \
     git checkout --detach FETCH_HEAD && \
     git submodule update --init --recursive --depth=1
 WORKDIR /tmp/BonDriver_LinuxMirakc
