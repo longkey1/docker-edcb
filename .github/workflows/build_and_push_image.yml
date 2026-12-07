@@ -5,7 +5,8 @@ on:
   release:
     types: [published]
   schedule:
-    - cron: '0 15 * * 6' # Sunday at 00:00 JST
+    - cron: '17 3 1 * *' # First day of each month at 03:17 JST
+      timezone: 'Asia/Tokyo'
   workflow_dispatch:
 
 concurrency:
