@@ -93,9 +93,8 @@ jobs:
           ' <<< "$releases")
           latest=$(tail -n 1 <<< "$tags")
           emwui=$(gh api repos/EMWUI/EDCB_Material_WebUI/commits/HEAD --jq .sha)
-          bondriver=$(gh api repos/matching/BonDriver_LinuxMirakc/commits/HEAD --jq .sha)
-          if [[ ! "$emwui" =~ ^[0-9a-f]{40}$ || ! "$bondriver" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "Expected full EMWUI and BonDriver commit hashes" >&2
+          if [[ ! "$emwui" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Expected full EMWUI commit hash" >&2
             exit 1
           fi
 
@@ -128,8 +127,7 @@ jobs:
             fi
             if (( ${#build_options[@]} )); then
               docker buildx build --platform linux/amd64,linux/arm64 --pull --push "${build_options[@]}" \
-                --build-arg "EDCB_RELEASE=$release" --build-arg "EMWUI_COMMIT=$emwui" \
-                --build-arg "BONDRIVER_COMMIT=$bondriver" .
+                --build-arg "EDCB_RELEASE=$release" --build-arg "EMWUI_COMMIT=$emwui" .
             fi
             if [[ "$release" != "$latest" ]]; then
               docker buildx imagetools create --tag "$series_tag" "$version_tag"

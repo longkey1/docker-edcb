@@ -8,7 +8,7 @@
 
 - **[EDCB](https://github.com/xtne6f/EDCB)** - EPG 取得・録画ソフトウェア
 - **[EDCB Material WebUI](https://github.com/EMWUI/EDCB_Material_WebUI)** - EDCB 向けモダン Web UI
-- **[BonDriver_LinuxMirakc](https://github.com/matching/BonDriver_LinuxMirakc)** - [Mirakc](https://github.com/mirakc/mirakc) 連携用 Linux チューナードライバー
+- **[BonDriver_LinuxMirakc](https://github.com/msageha/BonDriver_LinuxMirakc)** - [Mirakc](https://github.com/mirakc/mirakc) 連携用 Linux チューナードライバー
 
 ## イメージ
 
@@ -37,7 +37,7 @@ sleep 15
 
 週に1回程度、EDCB の安定版 `work-plus-s-YYMMDD` を確認します。`work-plus-s-260904` 以降で未公開の EDCB リリースを補完し、最新の EDCB リリースは実行時点の EMWUI の既定ブランチ先端と組み合わせます。EMWUI のコミットは実行ごとに一度取得し、ビルドには完全な SHA を渡します。Actions タブから手動でも実行できます。
 
-補完が済むと、EDCB と WebUI の版に変更がない場合も最新のベースイメージと Debian パッケージで再ビルドし、`latest` と現行版の `-latest` を更新します。公開済みの組み合わせタグは保持します。手動で GitHub Release を作る場合は、引き続き `.edcb-release` と `.emwui-commit` の組み合わせを使います。週次公開は BonDriver_LinuxMirakc の既定ブランチも追随し、その回のビルドでは取得したコミットに固定します。
+補完が済むと、EDCB と WebUI の版に変更がない場合も最新のベースイメージと Debian パッケージで再ビルドし、`latest` と現行版の `-latest` を更新します。公開済みの組み合わせタグは保持します。手動で GitHub Release を作る場合は、引き続き `.edcb-release` と `.emwui-commit` の組み合わせを使います。BonDriver_LinuxMirakc は週次公開・手動リリースともに Dockerfile の `BONDRIVER_COMMIT`（`8d74b60`）に固定しています。
 
 現在の版は[公開タグ](https://github.com/users/longkey1/packages/container/package/edcb)、更新結果は[実行履歴](https://github.com/longkey1/docker-edcb/actions/workflows/build_and_push_image.yml)で確認できます。
 
