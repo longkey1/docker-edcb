@@ -29,6 +29,21 @@ sleep 15
 
 データは `/var/local/edcb` 以下に保存されます。
 
+## Intel Quick Sync Video（QSV）
+
+amd64 版には Debian non-free を有効にして `intel-media-va-driver-non-free` と `libmfx-gen1.2` を同梱しています。arm64 版にはこの2パッケージを含めません。EDCB が使う `pkill`（procps）は両方に含まれます。
+
+対応する Intel GPU を使う場合は、ホストで `ls -l /dev/dri/renderD*` を確認し、Compose の EDCB サービスに対象デバイスを追加します。
+
+```yaml
+services:
+  edcb:
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+```
+
+非 root で実行する場合は、必要に応じて `stat -c %g /dev/dri/renderD128` で調べたグループ ID をサービスの `group_add` に指定してください。QSV を使うには、配信側でも対応する FFmpeg エンコーダー（例 `h264_qsv`）を指定します。
+
 ## タグと更新
 
 - `latest` は最新の公開イメージです。

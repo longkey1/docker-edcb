@@ -53,4 +53,15 @@ jobs:
       - name: Smoke test
         shell: bash
         run: |
-          docker run --rm --entrypoint test image-under-test -x /usr/local/bin/EpgDataCap_Bon
+          docker run --rm --entrypoint sh image-under-test -ec '
+            test -x /usr/local/bin/EpgDataCap_Bon
+            command -v pkill
+            test "$(dpkg --print-architecture)" = "$1"
+            for pkg in intel-media-va-driver-non-free libmfx-gen1.2; do
+              if dpkg-query -s "$pkg" 2>/dev/null | grep -qx "Status: install ok installed"; then
+                test "$1" = amd64
+              else
+                test "$1" = arm64
+              fi
+            done
+          ' sh "${{ matrix.arch }}"

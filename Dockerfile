@@ -60,9 +60,17 @@ RUN make -j "$(nproc)" && \
 FROM debian-base AS runtime
 
 # ランタイム依存関係のみインストール
-RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+RUN set -e; \
+    set --; \
+    if [ "$(dpkg --print-architecture)" = amd64 ]; then \
+        sed -i 's/^Components: main$/Components: main non-free/' /etc/apt/sources.list.d/debian.sources; \
+        set -- intel-media-va-driver-non-free libmfx-gen1.2; \
+    fi; \
+    apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     liblua5.2-dev \
     lua-zlib \
+    procps \
+    "$@" \
     ffmpeg \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
