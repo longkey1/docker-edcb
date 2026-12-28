@@ -44,6 +44,33 @@ services:
 
 非 root で実行する場合は、必要に応じて `stat -c %g /dev/dri/renderD128` で調べたグループ ID をサービスの `group_add` に指定してください。QSV を使うには、配信側でも対応する FFmpeg エンコーダー（例 `h264_qsv`）を指定します。
 
+## E3 に JavaScript と CSS を追加する
+
+E3 の画面をカスタマイズするには、ホストの `./custom/` に `custom.js` または `custom.css` を置きます。**信頼できる JavaScript だけを配置してください。** 閲覧者のブラウザーで E3 本体と同じ権限で動作し、録画予約などの API にアクセスできます。
+
+Compose ファイルと同じ場所に `mkdir -p custom` でディレクトリを作り、既存の EDCB サービスの `volumes` に次のマウントを追加します。ディレクトリ単位で読み取り専用にすると、ホスト側でファイルを差し替えた場合も反映できます。
+
+```yaml
+services:
+  edcb:
+    volumes:
+      - ./custom:/var/local/edcb/HttpPublic/E3/custom:ro
+```
+
+マウントを追加したら `docker compose up -d edcb` で反映します。以降は E3 のページを再読み込みするだけで変更を確認できます。
+
+- E3 の Lua がリクエストごとに両ファイルを個別に確認し、読み取れるものだけを HTML に追加します。片方だけでも利用でき、両方なければ標準の画面になります。空ファイルは不要で、存在しないファイルへのリクエストも発生しません。
+- `custom.css` は標準スタイルの後に読み込まれます。`custom.js` は `defer` 付きで Alpine.js 本体より先に実行されるため、次のように初期化イベントを購読できます。
+
+```js
+document.addEventListener('alpine:init', () => {
+  console.log('E3 extension loaded')
+})
+```
+
+- 各 URL の `?v=` にはファイル内容のハッシュが付きます。内容を変更したファイルだけ URL が変わり、ブラウザーの古いキャッシュを避けられます。
+- 無効化するには対象ファイルを削除または改名し、ページを再読み込みします。両方を外す場合はマウント設定を削除してコンテナを再作成する方法もあります。
+
 ## タグと更新
 
 - `latest` は最新の公開イメージです。
