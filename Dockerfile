@@ -7,6 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     make \
     gcc \
+    lua5.2 \
     g++ \
     liblua5.2-dev \
     lua-zlib \
@@ -39,7 +40,11 @@ RUN test -n "${EMWUI_COMMIT}" && \
     git fetch --depth=1 origin "${EMWUI_COMMIT}" && \
     git checkout --detach FETCH_HEAD
 WORKDIR /tmp/EDCB_Material_WebUI
-RUN cp -r HttpPublic /var/local/edcb/ && \
+COPY scripts/*custom.lua /tmp/
+RUN lua5.2 /tmp/install-custom.lua HttpPublic/E3/index.html && \
+    lua5.2 /tmp/test-custom.lua HttpPublic/E3/index.html && \
+    mkdir -p HttpPublic/E3/custom && \
+    cp -r HttpPublic /var/local/edcb/ && \
     cp -r Setting /var/local/edcb/
 
 # BonDriver_LinuxMirakcのビルド
